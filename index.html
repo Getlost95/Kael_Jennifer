@@ -1,0 +1,591 @@
+<!DOCTYPE html>  
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Kael ❤️ Jennifer - Valentine Photobook</title>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+<style>
+body{
+  margin:0;
+  font-family:'Poppins',sans-serif;
+  background:radial-gradient(circle at top,#ff9a9e,#fad0c4,#fad0c4);
+  overflow-x:hidden;
+  cursor:none;
+}
+
+/* Sparkle Canvas */
+#sparkleCanvas{
+  position:fixed;
+  top:0; left:0;
+  width:100%; height:100%;
+  pointer-events:none;
+  z-index:1;
+}
+
+/* Heart Cursor */
+.heart-trail{
+  position:fixed;
+  font-size:18px;
+  pointer-events:none;
+  animation: floatHeart 1s linear forwards;
+}
+@keyframes floatHeart{
+  to{ transform:translateY(-40px); opacity:0; }
+}
+
+/* Intro */
+.intro{
+  position:fixed; inset:0;
+  background:black;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  flex-direction:column;
+  color:white;
+  z-index:9999;
+  animation: fadeOut 4s ease forwards;
+  animation-delay:4s;
+}
+.intro h1{
+  font-family:'Great Vibes',cursive;
+  font-size:65px;
+  animation: zoomIn 4s ease;
+}
+@keyframes zoomIn{ from{ transform:scale(.5);opacity:0;} to{transform:scale(1);opacity:1;} }
+@keyframes fadeOut{ to{opacity:0;visibility:hidden;} }
+
+.hidden{display:none;}
+.container{padding:20px;text-align:center;position:relative;z-index:2;}
+h1.main-title{font-family:'Great Vibes',cursive;font-size:48px;color:white;}
+
+.main-layout{
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:center;
+  gap:30px;
+  margin-top:20px;
+}
+
+.book{
+  position:relative;
+  width:340px;
+  height:460px;
+}
+
+.page{
+  position:absolute;
+  width:100%;
+  height:100%;
+  border-radius:20px;
+  overflow:hidden;
+  background:white;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+}
+
+.page img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+}
+
+.cover{
+  background:linear-gradient(135deg,#e91e63,#ff6f91);
+  color:white;
+  flex-direction:column;
+  font-family:'Great Vibes',cursive;
+}
+.cover h2{font-size:42px;}
+
+.letter{
+  width:340px;
+  min-height:460px;
+  background:rgba(255,255,255,.95);
+  border-radius:20px;
+  padding:25px;
+  text-align:left;
+  position:relative;
+}
+
+.letter h2{font-family:'Great Vibes',cursive;font-size:36px;color:#e91e63;}
+.letter textarea{width:100%;height:300px;border:none;outline:none;resize:none;background:transparent; cursor: default;}
+
+#letterCupid{
+  position:absolute;
+  top:-60px;    
+  right:0px;    
+  width:130px;  
+  z-index:5;
+  transition: transform 0.3s ease;
+}
+#letterCupid:hover{
+  transform: translateY(-10px) scale(1.05);
+}
+
+button{
+  padding:10px 20px;margin:8px;
+  border:none;border-radius:25px;
+  background:#e91e63;color:white;
+  cursor:pointer;font-weight:600;
+}
+
+#countdown{color:white;font-weight:bold;}
+
+@media(max-width:768px){
+  .main-layout{flex-direction:column;align-items:center;}
+  .book,.letter{width:90%;height:auto;}
+  .page{height:400px;}
+}
+
+/* ===========================
+   MINI SPOTIFY PLAYER
+=========================== */
+.mini-spotify-dock{
+  position:fixed;
+  bottom:20px;
+  right:20px;
+  background:#181818;
+  color:white;
+  display:flex;
+  align-items:center;
+  padding:8px 12px;
+  border-radius:12px;
+  box-shadow:0 4px 15px rgba(0,0,0,0.6);
+  z-index:1000;
+  gap:10px;
+  cursor:default;
+}
+
+.mini-art{
+  width:50px;
+  height:50px;
+  border-radius:6px;
+  object-fit:cover;
+}
+
+.mini-info{
+  display:flex;
+  flex-direction:column;
+  font-size:12px;
+  flex:1;
+}
+
+.mini-title{
+  font-weight:600;
+  color:white;
+}
+
+.mini-artist{
+  color:#b3b3b3;
+}
+
+.mini-play{
+  width:36px;
+  height:36px;
+  background:#1db954;
+  color:white;
+  font-weight:bold;
+  border-radius:50%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  cursor:pointer;
+  transition:0.2s ease;
+}
+
+.mini-play:hover{
+  transform:scale(1.1);
+}
+
+.mini-spotify-dock.playing .mini-play{
+  animation: pulse 1s infinite;
+}
+
+@keyframes pulse{
+  0%,100%{ transform: scale(1); }
+  50%{ transform: scale(1.1); }
+}
+</style>
+</head>
+<body>
+
+<canvas id="sparkleCanvas"></canvas>
+
+<!-- INTRO -->
+<div class="intro">
+  <h1>Kael ❤️Jennifer</h1>
+  <p>Opening Our Love Story...</p>
+</div>
+
+<!-- PASSWORD SCREEN -->
+<div id="loginScreen" class="container hidden">
+  <h1 class="main-title">Enter Password 💌</h1>
+  <input type="password" id="passwordInput" placeholder="Enter password" />
+  <br/><br/>
+  <button onclick="checkPassword()">Unlock Our Story</button>
+  <p id="error" style="color:white;"></p>
+</div>
+
+<!-- VALENTINE QUESTION -->
+<div id="valentineQuestion" class="hidden container">
+  <h1 class="main-title">Will you be my Valentine? 💘</h1>
+  <br/>
+  <button onclick="acceptValentine()">YES 💖</button>
+  <button id="noBtn">NO 😜</button>
+</div>
+
+<!-- MAIN CONTENT -->
+<div id="mainContent" class="hidden container">
+  <h1 class="main-title">Kael 💖Jennifer </h1>
+  <div id="countdown"></div>
+
+  <div class="main-layout">
+    <div>
+      <div class="book" id="book"></div>
+      <button id="prevBtn">⬅ Prev</button>
+      <button id="nextBtn">Next ➡</button>
+    </div>
+
+    <div class="letter">
+      <img id="letterCupid" src="images/cupid.png" alt="Cupid">
+      <h2>Happy Valentines💕</h2>
+      <textarea readonly>
+My Dearest Jennifer,
+
+Another year has passed, and once again, we’ve filled it with laughter, love, and countless little moments that make our story uniquely ours. These photos aren’t just images—they’re pieces of our journey together, frozen in time, capturing the memories we’ve created side by side.
+
+Every smile, every adventure, every quiet moment reminds me how lucky I am to share my life with you. As you turn these pages, I hope you feel the same joy I feel, looking back at all the beautiful memories we’ve made and imagining all the ones still to come.
+
+Even though I may not be by your side this Valentine’s Day, please know that you are always in my heart. No distance, no time apart, could ever change how deeply I love you.
+
+This may be my only way for now to tell you how much I truly love you. Through these pages, these photos, and these words, I hope you can feel my heart reaching out to yours. If I could be there with you, I would hold you tight and remind you in person just how special you are to me.
+
+Happy Valentine’s Day, my love. Here’s to another year of making memories, cherishing each other, and writing our story together.
+
+Forever and always,
+Kael 💖
+      </textarea>
+    </div>
+  </div>
+
+  <!-- MINI SPOTIFY PLAYER -->
+  <div id="miniSpotifyPlayer" class="mini-spotify-dock">
+    <img src="images/enchanted.png" class="mini-art">
+    <div class="mini-info">
+      <div class="mini-title">Enchanted</div>
+      <div class="mini-artist">Taylor Swift</div>
+    </div>
+    <div id="miniPlayBtn" class="mini-play">▶</div>
+  </div>
+
+  <audio id="bgMusic" loop>
+    <source src="music.mp3" type="audio/mp3">
+  </audio>
+</div>
+
+<script>
+/* ===========================
+   GLOBAL VARIABLES
+=========================== */
+const correctPassword = "08162022";
+let currentPage = 0;
+let pages = [];
+const flipSound = new Audio("https://www.soundjay.com/mechanical/sounds/paper-turn-1.mp3");
+flipSound.volume = 0.4;
+
+// Preload photos: try .jpg first, fallback .jpeg
+const preloadedPhotos = [];
+for(let i=1;i<=62;i++){
+  const jpg = `images/photo${i}.jpg`;
+  const jpeg = `images/photo${i}.jpeg`;
+  const img = new Image();
+  img.src = jpg;
+  img.onerror = () => { img.src = jpeg; };
+  preloadedPhotos.push(img);
+}
+
+/* ===========================
+   SHOW LOGIN AFTER INTRO + LANDSCAPE ALERT
+=========================== */
+window.addEventListener("load", ()=>{ 
+  setTimeout(()=>{ 
+    document.getElementById("loginScreen").classList.remove("hidden"); 
+  },4200); 
+
+  if (window.innerWidth < window.innerHeight) {
+    alert("Please rotate your device to landscape view for the best experience 💌");
+  }
+});
+
+/* ===========================
+   PASSWORD + VALENTINE FLOW
+=========================== */
+function checkPassword(){
+  const input = document.getElementById("passwordInput").value;
+  if(input===correctPassword){ 
+    document.getElementById("loginScreen").classList.add("hidden");
+    document.getElementById("valentineQuestion").classList.remove("hidden");
+    document.body.style.cursor="default";
+  } else { 
+    document.getElementById("error").innerText="Wrong password 💔"; 
+  }
+}
+
+const noBtn = document.getElementById("noBtn");
+noBtn.addEventListener("mouseover", moveNoButton); 
+noBtn.addEventListener("click", moveNoButton);
+function moveNoButton(){ 
+  const x = Math.random()*(window.innerWidth-120); 
+  const y = Math.random()*(window.innerHeight-60); 
+  noBtn.style.position="absolute"; 
+  noBtn.style.left=x+"px"; 
+  noBtn.style.top=y+"px"; 
+}
+
+function acceptValentine(){ 
+  document.getElementById("valentineQuestion").classList.add("hidden");
+  document.getElementById("mainContent").classList.remove("hidden"); 
+  loadBook(); 
+  document.getElementById("bgMusic").play();
+  document.getElementById("miniPlayBtn").innerHTML = "❚❚";
+  document.getElementById("miniSpotifyPlayer").classList.add("playing");
+}
+
+/* ===========================
+   PHOTBOOK LOGIC
+=========================== */
+function loadBook(){
+  const book = document.getElementById("book"); 
+  book.innerHTML=""; 
+  pages = [];
+  currentPage = 0;
+
+  const cover = document.createElement("div");
+  cover.className="page cover";
+  cover.innerHTML="<h2>Our Story❤️</h2><p>February 14, 2026</p>";
+  book.appendChild(cover);
+  pages.push(cover);
+
+  preloadedPhotos.forEach(imgObj=>{
+    const page = document.createElement("div");
+    page.className = "page";
+    page.appendChild(imgObj);
+    book.appendChild(page);
+    pages.push(page);
+  });
+
+  const secret = document.createElement("div"); 
+  secret.className="page cover";
+  secret.innerHTML="<h2>I love you with all my heart!</h2><p>You’ve enchanted my heart, and it’s yours forever. 💖</p><p>P.S. Please don't be inlove with someone else</p>";
+  book.appendChild(secret);
+  pages.push(secret);
+
+  updatePages();
+}
+
+function updatePages(){
+  pages.forEach((p,index)=>{
+    p.style.display = (index === currentPage) ? "flex" : "none";
+  });
+}
+
+function nextPage(){ 
+  if(currentPage < pages.length-1){ 
+    currentPage++; 
+    updatePages(); 
+    flipSound.play(); 
+  }
+}
+function prevPage(){ 
+  if(currentPage > 0){ 
+    currentPage--; 
+    updatePages(); 
+    flipSound.play(); 
+  }
+}
+
+/* ===========================
+   MINI SPOTIFY PLAYER LOGIC
+=========================== */
+const miniMusic = document.getElementById("bgMusic");
+const miniPlayBtn = document.getElementById("miniPlayBtn");
+const miniDock = document.getElementById("miniSpotifyPlayer");
+
+miniPlayBtn.addEventListener("click", () => {
+  if(miniMusic.paused){
+    miniMusic.play();
+    miniPlayBtn.innerHTML = "❚❚";
+    miniDock.classList.add("playing");
+  } else {
+    miniMusic.pause();
+    miniPlayBtn.innerHTML = "▶";
+    miniDock.classList.remove("playing");
+  }
+});
+
+/* ===========================
+   COUNTDOWN
+=========================== */
+function updateCountdown(){
+  const now=new Date(); 
+  const year=now.getFullYear();
+  let valentines=new Date(year,1,14);
+  if(now>valentines) valentines=new Date(year+1,1,14);
+  const diff=valentines-now;
+  const days=Math.floor(diff/(1000*60*60*24));
+  document.getElementById("countdown").innerText=`❤️ ${days} days until Valentine's Day`;
+}
+setInterval(updateCountdown,1000); updateCountdown();
+
+/* ===========================
+   SPARKLES BACKGROUND
+=========================== */
+const canvas=document.getElementById("sparkleCanvas"); 
+const ctx=canvas.getContext("2d");
+function resizeCanvas(){ canvas.width=window.innerWidth; canvas.height=window.innerHeight; }
+window.addEventListener("resize",resizeCanvas); resizeCanvas();
+let sparkles=[]; 
+for(let i=0;i<80;i++){ sparkles.push({x:Math.random()*canvas.width, y:Math.random()*canvas.height, r:Math.random()*2}); }
+function animateCanvas(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  sparkles.forEach(s=>{
+    ctx.fillStyle="white"; 
+    ctx.beginPath(); 
+    ctx.arc(s.x,s.y,s.r,0,Math.PI*2); 
+    ctx.fill(); 
+    s.y-=0.3; 
+    if(s.y<0){ s.y=canvas.height; s.x=Math.random()*canvas.width; }
+  });
+  requestAnimationFrame(animateCanvas);
+}
+function startCanvasAnimation(){ 
+  if(!document.getElementById("mainContent").classList.contains("hidden")) animateCanvas(); 
+  else setTimeout(startCanvasAnimation,500); 
+}
+startCanvasAnimation();
+
+/* ===========================
+   HEART CURSOR TRAILS
+=========================== */
+document.addEventListener("mousemove", e => {
+  const heart = document.createElement("div");
+  heart.className = "heart-trail";
+  heart.style.left = e.pageX + "px";
+  heart.style.top = e.pageY + "px";
+  heart.innerHTML = "💘";
+  document.body.appendChild(heart);
+  setTimeout(() => heart.remove(), 1000);
+});
+
+/* ===========================
+   CUPID ARROWS TO BUTTON WITH SPLASH
+=========================== */
+const letterCupid = document.getElementById("letterCupid");
+
+document.querySelectorAll("#prevBtn, #nextBtn").forEach(btn => {
+  const isPrev = btn.id === "prevBtn";
+  btn.addEventListener("click", event => {
+    if(isPrev){ prevPage(); } else { nextPage(); }
+
+    const buttonRect = btn.getBoundingClientRect();
+    const cupidRect = letterCupid.getBoundingClientRect();
+    const startX = cupidRect.left + cupidRect.width/2;
+    const startY = cupidRect.top + cupidRect.height/2;
+    const targetX = buttonRect.left + buttonRect.width/2;
+    const targetY = buttonRect.top + buttonRect.height/2;
+    const controlX = (startX + targetX)/2;
+    const controlY = startY - 80;
+
+    const arrow = document.createElement("div");
+    arrow.style.position = "fixed";
+    arrow.style.left = startX + "px";
+    arrow.style.top = startY + "px";
+    arrow.style.fontSize = "28px";
+    arrow.style.zIndex = 10;
+    arrow.innerHTML = "💘";
+    document.body.appendChild(arrow);
+
+    const sparkles = [];
+    let t = 0;
+
+    const animation = setInterval(() => {
+      t += 0.03;
+      if(t > 1) t = 1;
+
+      const currentX = (1-t)*(1-t)*startX + 2*(1-t)*t*controlX + t*t*targetX;
+      const currentY = (1-t)*(1-t)*startY + 2*(1-t)*t*controlY + t*t*targetY;
+
+      arrow.style.left = currentX + "px";
+      arrow.style.top = currentY + "px";
+
+      const sparkle = document.createElement("div");
+      sparkle.style.position = "fixed";
+      sparkle.style.left = currentX + (Math.random()*10-5) + "px";
+      sparkle.style.top = currentY + (Math.random()*10-5) + "px";
+      sparkle.style.width = "6px";
+      sparkle.style.height = "6px";
+      sparkle.style.borderRadius = "50%";
+      sparkle.style.background = "pink";
+      sparkle.style.opacity = 1;
+      sparkle.style.pointerEvents = "none";
+      sparkle.style.zIndex = 9;
+      document.body.appendChild(sparkle);
+      sparkles.push(sparkle);
+
+      sparkles.forEach((s,i)=>{
+        s.style.opacity -= 0.05;
+        if(s.style.opacity <= 0){
+          s.remove();
+          sparkles.splice(i,1);
+        }
+      });
+
+      if(t >= 1){
+        arrow.remove();
+        sparkles.forEach(s=>s.remove());
+        sparkles.length = 0;
+        clearInterval(animation);
+
+        btn.style.boxShadow = "0 0 20px 5px #ff69b4";
+        setTimeout(() => { btn.style.boxShadow = ""; }, 500);
+
+        for(let i=0;i<8;i++){
+          const heart = document.createElement("div");
+          heart.style.position = "fixed";
+          heart.style.left = targetX + "px";
+          heart.style.top = targetY + "px";
+          heart.style.fontSize = `${12+Math.random()*8}px`;
+          heart.style.color = "pink";
+          heart.style.zIndex = 10;
+          heart.innerHTML = "💖";
+          document.body.appendChild(heart);
+
+          const angle = Math.random()*2*Math.PI;
+          const distance = 30 + Math.random()*20;
+          const vx = Math.cos(angle)*distance;
+          const vy = Math.sin(angle)*distance;
+          let alpha = 1;
+
+          const splashAnim = setInterval(()=> {
+            const left = parseFloat(heart.style.left);
+            const top = parseFloat(heart.style.top);
+            heart.style.left = left + vx*0.03 + "px";
+            heart.style.top = top + vy*0.03 + "px";
+            alpha -= 0.03;
+            heart.style.opacity = alpha;
+            if(alpha <= 0){ heart.remove(); clearInterval(splashAnim); }
+          },16);
+        }
+      }
+    },16);
+  });
+});
+</script>
+
+<script src="https://static.app/js/static.js" type="text/javascript"></script>
+</body>
+</html>
